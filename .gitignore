@@ -1,0 +1,13 @@
+.env
+.env.local
+.env.*.local
+*.pyc
+__pycache__/
+*.egg-info/
+dist/
+build/
+.venv/
+myenv/
+.vscode/
+.idea/
+.DS_Store

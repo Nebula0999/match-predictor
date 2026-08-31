@@ -26,7 +26,16 @@ Follow this process:
    - Predicted Final Scoreline
 """
 
-def run_agent(user_prompt: str):
+def run_agent(user_prompt: str) -> str:
+    """
+    Run the match prediction agent and return the prediction text.
+    
+    Args:
+        user_prompt: The match prediction prompt
+        
+    Returns:
+        The agent's prediction as a string
+    """
     # Use Chat API with automatic function calling (recommended by Google)
     chat = client.chats.create(
         model="gemini-3.6-flash",
@@ -38,10 +47,10 @@ def run_agent(user_prompt: str):
     )
 
     response = chat.send_message(user_prompt)
-
-    print("\n--- AGENT PREDICTION RESPONSE ---\n")
-    print(response.text)
+    return response.text
 
 if __name__ == "__main__":
     prompt = "Predict the outcome of an upcoming Premier League match between Arsenal and Chelsea. Check current standings first."
-    run_agent(prompt)
+    prediction = run_agent(prompt)
+    print("\n--- AGENT PREDICTION RESPONSE ---\n")
+    print(prediction)

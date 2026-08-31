@@ -1,0 +1,52 @@
+steps:
+  # Build the Docker image
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/match-predictor:$SHORT_SHA'
+      - '-t'
+      - 'gcr.io/$PROJECT_ID/match-predictor:latest'
+      - '.'
+    id: 'build-image'
+
+  # Push to Google Container Registry
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - 'gcr.io/$PROJECT_ID/match-predictor:$SHORT_SHA'
+    id: 'push-image'
+
+  # Deploy to Cloud Run
+  - name: 'gcr.io/cloud-builders/gke-deploy'
+    args:
+      - 'run'
+      - '--filename=clouddeploy.yaml'
+      - '--image=gcr.io/$PROJECT_ID/match-predictor:$SHORT_SHA'
+      - '--location=us-central1'
+      - '--namespace=default'
+    id: 'deploy'
+
+  # Alternative simpler deployment (comment out above deploy step to use this)
+  # - name: 'gcr.io/cloud-builders/run'
+  #   args:
+  #     - 'deploy'
+  #     - 'match-predictor'
+  #     - '--image=gcr.io/$PROJECT_ID/match-predictor:$SHORT_SHA'
+  #     - '--region=us-central1'
+  #     - '--platform=managed'
+  #     - '--allow-unauthenticated'
+  #     - '--memory=512Mi'
+  #     - '--timeout=3600'
+  #     - '--set-env-vars=GEMINI_API_KEY=${_GEMINI_API_KEY},FOOTBALL_DATA_KEY=${_FOOTBALL_DATA_KEY}'
+  #   id: 'deploy-simple'
+
+images:
+  - 'gcr.io/$PROJECT_ID/match-predictor:$SHORT_SHA'
+  - 'gcr.io/$PROJECT_ID/match-predictor:latest'
+
+options:
+  machineType: 'N1_HIGHCPU_8'
+  logging: CLOUD_LOGGING_ONLY
+  
+timeout: '1800s'
